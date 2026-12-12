@@ -1,285 +1,380 @@
-# AI Virtual Mouse & Voice Control System
+# AI-Based Virtual Mouse and Voice Recognition
 
-> **Updated version — read first.** See `CHANGELOG_dashboard_voice_gesture.md` and the
-> "Windows quick start" below. The older sections further down remain valid background.
+A real-time, AI-powered human-computer interaction system that enables users to control their computers using hand gestures and voice commands without relying on conventional input devices.
 
-## Windows quick start
-```bat
-python -m venv venv
-venv\Scripts\activate
+The system combines Computer Vision, Machine Learning, Offline Speech Recognition and a web-based monitoring dashboard to provide an accessible, touchless and cost-effective alternative to traditional computer interaction.
+
+## Features
+
+- Real-time hand detection and tracking using MediaPipe Hands.
+- Virtual mouse control using six hand gestures.
+- Hybrid gesture classification using geometric rules and an optional Support Vector Machine (SVM).
+- Scale-normalized feature extraction for distance-independent gesture recognition.
+- Kalman filtering for smooth and stable cursor movement.
+- Temporal gesture validation to reduce unintended actions.
+- Offline voice recognition using Vosk and Kaldi.
+- Grammar-constrained speech recognition with confidence-based validation.
+- Unified command execution for gesture and voice inputs.
+- Flask-based real-time monitoring dashboard.
+- Admin authentication, session management and audit logging.
+- Personalized gesture model training and calibration.
+- No specialized hardware required.
+
+## System Architecture
+
+The system consists of two parallel processing pipelines that communicate through a unified Controller.
+
+### Gesture Pipeline
+
+Webcam → OpenCV → MediaPipe Hands → Feature Extraction → Hybrid Classification → Temporal Validation → Controller
+
+### Voice Pipeline
+
+Microphone → PyAudio → Vosk/Kaldi → Grammar and Confidence Validation → Controller
+
+### Command Execution
+
+Unified Controller → PyAutoGUI / OS APIs → Mouse, Keyboard, Browser and System Actions
+
+Both pipelines operate concurrently, while the Controller synchronizes command execution to minimize conflicts between gesture and voice inputs.
+
+![System Architecture](assets/architecture.png)
+
+## Key Technical Contributions
+
+### 1. Scale-Normalized Gesture Recognition
+
+Hand landmark distances are normalized relative to hand size rather than relying on fixed pixel thresholds. This improves gesture recognition across different hand-to-camera distances.
+
+### 2. Confidence-Based Hybrid Classification
+
+The system combines deterministic geometric rules with an optional SVM classifier using an RBF kernel.
+
+When a trained SVM model is available, its prediction is accepted if the confidence exceeds a configurable threshold. Otherwise, the system falls back to rule-based classification.
+
+### 3. Temporal Gesture Stabilization
+
+Continuous actions such as cursor movement and scrolling are processed with minimal delay, while discrete actions such as clicking and dragging require additional gesture validation to reduce accidental activation.
+
+### 4. Offline Speech Recognition
+
+Vosk processes microphone input locally using predefined command phrases. Grammar constraints and confidence thresholds help reject unsupported or uncertain commands without requiring cloud-based speech recognition.
+
+### 5. Unified Command Controller
+
+Gesture and voice commands are routed through a common Controller with thread synchronization, providing coordinated execution of mouse, keyboard, browser and system-level operations.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application development |
+| OpenCV | Real-time video capture and processing |
+| MediaPipe Hands | Detection of 21 hand landmarks |
+| Scikit-learn | SVM gesture classification |
+| NumPy | Numerical computation and feature extraction |
+| Pandas | Gesture dataset processing |
+| Joblib | Trained model storage and loading |
+| Vosk / Kaldi | Offline speech recognition |
+| PyAudio | Microphone audio capture |
+| PyAutoGUI | Desktop automation and input control |
+| Flask | Web dashboard and backend APIs |
+| HTML, CSS, JavaScript | Dashboard frontend |
+| psutil | CPU and memory monitoring |
+| Kalman Filter | Cursor movement stabilization |
+
+## Supported Hand Gestures
+
+| Gesture | Hand Position | Action |
+|---|---|---|
+| Pointer | Index finger extended | Cursor movement |
+| Left Click | Four fingers extended | Left mouse click |
+| Double Click | Two consecutive palm gestures | Double mouse click |
+| Right Click | Thumb and index finger pinch | Right mouse click |
+| Scroll | Index and middle fingers extended | Scroll up or down |
+| Drag and Drop | Thumb and middle finger pinch, index extended | Drag and release objects |
+| Idle | Closed fist | No mouse action |
+
+## Supported Voice Commands
+
+The system supports multiple categories of voice commands.
+
+| Category | Example Commands |
+|---|---|
+| Mouse Control | `left click`, `right click`, `double click` |
+| Scrolling | `scroll up`, `scroll down` |
+| Applications | `open chrome`, `open notepad`, `open calculator` |
+| Window Management | `close window`, `minimize`, `maximize` |
+| Keyboard Shortcuts | `copy`, `paste`, `cut`, `undo`, `redo` |
+| Browser Navigation | `new tab`, `close tab`, `refresh`, `go back` |
+| System Control | `volume up`, `volume down`, `mute` |
+| Other Operations | `take screenshot`, `lock screen`, `open settings` |
+
+The command vocabulary and supported phrases are configurable through `commands.json`.
+
+## Dashboard
+
+The Flask-based dashboard provides real-time monitoring and control of the application.
+
+- Live webcam preview with hand landmark visualization.
+- Current gesture and recognition confidence.
+- Voice recognition engine and microphone status.
+- FPS and processing latency monitoring.
+- CPU and RAM utilization.
+- Performance analytics and historical graphs.
+- System activity and execution logs.
+- Camera and audio diagnostics.
+- System configuration.
+- Administrator login and access control.
+- Start and stop system controls.
+
+### Dashboard Overview
+
+![Dashboard Overview](assets/dashboard.png)
+
+### Gesture Recognition
+
+![Gesture Recognition](assets/gestures.png)
+
+### Performance Analytics
+
+![Performance Analytics](assets/analytics.png)
+
+## Project Structure
+
+```text
+virtual_mouse_project/
+│
+├── app.py                    # Flask dashboard backend
+├── virtual_mouse.py          # Core gesture recognition engine
+├── voice_engine.py           # Offline voice recognition
+├── controller.py             # Unified command execution
+├── auth.py                   # Administrator authentication
+├── commands.json             # Voice command vocabulary
+├── collect_gesture_data.py    # Gesture data collection
+├── train_model.py            # SVM model training
+├── train_from_images.py      # Image-based training utility
+├── extract_landmarks.py      # Landmark extraction
+├── utils.py                  # Utility functions
+├── requirements.txt          # Python dependencies
+│
+├── templates/
+│   ├── index.html            # Dashboard interface
+│   └── login.html            # Login interface
+│
+├── dataset/                  # Gesture datasets
+├── model/                    # Trained gesture model
+├── models/                   # Vosk speech recognition model
+├── tests/                    # Gesture and voice logic tests
+├── tools/                    # Evaluation and debugging tools
+├── assets/                   # Documentation images
+└── README.md
+```
+
+Some directories are created during setup or model training.
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.11 (recommended)
+- Windows 10/11
+- Webcam
+- Microphone
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+cd YOUR_REPOSITORY
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+py -3.11 -m venv .venv
+```
+
+Activate the virtual environment on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+The project uses `mediapipe==0.10.14` and its legacy Hands API. Avoid upgrading MediaPipe without checking compatibility.
+
+### 4. Download the Vosk Model
+
+Download the following English speech recognition model:
+
+**vosk-model-small-en-us-0.15**
+
+Available at: https://alphacephei.com/vosk/models
+
+Extract the downloaded model into the `models` directory.
+
+```text
+models/
+└── vosk-model-small-en-us-0.15/
+    ├── am/
+    ├── conf/
+    ├── graph/
+    └── ivector/
+```
+
+The Vosk model is required for offline voice recognition. Gesture control can operate independently.
+
+### 5. Configure Administrator Authentication
+
+```bash
 python auth.py --set-admin
 ```
-1. Download **vosk-model-small-en-us-0.15** (alphacephei.com/vosk/models), unzip so this exists:
-   `models\vosk-model-small-en-us-0.15\am\` (or set `VOSK_MODEL_PATH`).
-2. Keep `mediapipe==0.10.14` (do not upgrade).
-3. (Recommended) `set VM_HOST=127.0.0.1` so only this PC can open the dashboard.
-4. `python app.py` → open http://localhost:5000 → log in → **Start System**.
-5. Check the header chips: **Camera**, **Mic**, **Vosk** each report separately. Say "left click", show a palm.
-6. Stop with **Stop System**, then Ctrl+C in the terminal.
 
-Useful settings (environment variables, all optional): `VM_CAMERA_INDEX`, `VM_CAMERA_BACKEND` (auto|dshow|msmf),
-`VM_MIC_INDEX`, `VM_VOICE_MIN_CONF` (0.5), `VM_VOICE_COOLDOWN_S` (1.2), `VM_VOICE_GRAMMAR` (1/0),
-`VM_DEADZONE_PX`, `VM_PINCH_RELEASE`, `VM_DOUBLE_CLICK_WINDOW`, `VM_SCROLL_DEADZONE`, `VM_PREVIEW_WIDTH`.
-The Configuration page shows the values actually in use.
+Follow the terminal instructions to configure your administrator credentials.
 
-## Checks and tests
-- `python voice_engine.py --list-devices` / `--test-mic` — microphone check without the dashboard.
-- `python -m unittest tests.test_voice_engine tests.test_gesture_logic` — logic tests (fake mic/camera; no hardware needed).
-- `python tools/voice_eval.py --live --reps 3` or `--manifest file.csv` — measure YOUR voice accuracy, false activations and decode time.
+### 6. Run the Application
 
-## Troubleshooting
-| Symptom | Likely cause / fix |
-|---|---|
-| Camera chip red, "could not be opened" | Close Zoom/Teams/Camera app; Windows Settings → Privacy → Camera; try `set VM_CAMERA_BACKEND=dshow` or `VM_CAMERA_INDEX=1` |
-| Vosk chip red "model not found" | Model folder path wrong → see step 1 or set `VOSK_MODEL_PATH` |
-| Mic chip red | `python voice_engine.py --list-devices`, then `set VM_MIC_INDEX=<n>`; check Privacy → Microphone |
-| "PyAudio" import error | `pip install PyAudio==0.2.14` (needs a matching wheel for your Python version) |
-| Command heard but not run | Log shows "Rejected (confidence…)" → lower `VM_VOICE_MIN_CONF` a little; "not a command" → say the exact phrase |
-| Phrase never recognised | Log lists phrases whose words are missing from the model; use another phrase in `commands.json` |
-| Cursor jittery / clicks drift | Better light, hand 40–70 cm away; raise `VM_DEADZONE_PX` to 4–5 |
-| Page redirects to login repeatedly | Session expired (30 min idle) → log in again |
+For local-only access, set the dashboard host in Windows Command Prompt:
 
----
-
-
-A real-time, privacy-first hands-and-voice computer interface: control your
-mouse cursor with hand gestures via webcam, and issue voice commands that
-are transcribed **fully offline** — no cloud APIs required for normal
-operation.
-
-Built with MediaPipe (hand tracking), OpenCV, scikit-learn (optional
-learned gesture classifier), Vosk (offline speech recognition), PyAutoGUI
-(OS input), and a Flask dashboard.
-
----
-
-## What's in this project
-
-| File | Purpose |
-|---|---|
-| `virtual_mouse.py` | Core real-time engine: camera capture, hand tracking, gesture classification, cursor control, offline voice assistant. |
-| `controller.py` | `Controller` class — every OS-level action (mouse, keyboard, window/app, browser, system) in one place, shared by both the gesture loop and the voice command dispatcher. |
-| `app.py` | Flask backend — dashboard, process control (start/stop), live telemetry API, MJPEG camera stream. |
-| `templates/index.html` | The dashboard UI (live feed, gesture/voice/performance panels). |
-| `collect_gesture_data.py` | Live tool to record correctly-labeled gesture landmark data from your own webcam. |
-| `train_model.py` | Trains an SVM on collected CSV landmark data → `model/gesture_svm.joblib`. |
-| `extract_landmarks.py`, `train_from_images.py` | Alternative training entry points if you have your **own** labeled photo dataset (see caveat below). |
-| `calibration.json` | Auto-generated personalized ROI / click sensitivity (created via in-app calibration, see below). |
-| `dataset/preprocessed_dataset/` | Bundled sample data — **not directly usable for training**, see note below. |
-| `utils.py` | CSV loading helpers used by `train_model.py`. |
-
----
-
-## ⚠️ About the bundled `dataset/preprocessed_dataset/`
-
-These images (`01`–`05`) are pre-rendered skeleton *visualizations*
-(red dots + lines on a black background) — not photographs. MediaPipe's
-hand detector finds **zero hands** in them, and their pixel dot/line
-structure was tested and does not reliably reconstruct back into
-identified MediaPipe landmarks (the palm region has extra connecting
-edges that break simple graph-matching approaches). This isn't a guess —
-it was empirically verified: 0/25 sample images across all five folders
-returned a MediaPipe hand detection.
-
-**Use `collect_gesture_data.py` instead** (see below) — it produces
-correctly-labeled data through the exact same pipeline the runtime uses,
-with zero ambiguity.
-
----
-
-## Setup
-
-1. **Create a virtual environment and install dependencies:**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate        # Linux / macOS
-   venv\Scripts\activate           # Windows
-
-   pip install -r requirements.txt
-   ```
-
-   **Linux only:** `PyAudio` (used for the microphone) needs system audio
-   headers before it will build:
-   ```bash
-   sudo apt-get install portaudio19-dev
-   pip install pyaudio
-   ```
-
-   **MediaPipe version matters.** This project pins `mediapipe==0.10.14`
-   in `requirements.txt` deliberately — newer builds have removed the
-   legacy `mp.solutions.hands` API this project (and most current
-   tutorials) rely on. Don't `pip install --upgrade mediapipe`.
-
-2. **Offline voice control (recommended, optional):**
-   Voice commands run fully locally via [Vosk](https://alphacephei.com/vosk/models)
-   — no audio ever leaves your machine.
-   ```bash
-   mkdir -p models
-   cd models
-   # download vosk-model-small-en-us-0.15 (~40MB) from the link above, then:
-   unzip vosk-model-small-en-us-0.15.zip
-   ```
-   The app looks for the model at `models/vosk-model-small-en-us-0.15` by
-   default; override with the `VOSK_MODEL_PATH` environment variable if
-   you place it elsewhere. **Without a model, gesture control still works
-   fully** — voice commands are simply skipped, with a one-time console
-   message explaining why (no silent cloud fallback). Set
-   `ALLOW_CLOUD_VOICE_FALLBACK=1` only if you explicitly want to fall back
-   to Google's cloud speech API when no local model is present.
-
-3. **(Optional but recommended) Train a personalized gesture model:**
-   ```bash
-   python collect_gesture_data.py
-   ```
-   Press `1`–`6` to select a gesture (idle / move / left_click /
-   right_click / scroll / drag), `SPACE` to capture a labeled sample,
-   `q` to finish. Aim for 150–300 samples per gesture, varying your hand's
-   distance and angle from the camera. Then:
-   ```bash
-   python train_model.py --data_dir dataset/collected --model_out model/gesture_svm.joblib
-   ```
-   `virtual_mouse.py` auto-detects `model/gesture_svm.joblib` at startup
-   and uses it — with a **per-frame confidence gate**: if the trained
-   model is unsure about a frame, it falls back to the deterministic
-   rule-based classifier rather than risk a wrong action. If you skip
-   this step entirely, the rule-based classifier runs on its own — this
-   is not required for the system to work.
-
-4. **Run the dashboard:**
-   ```bash
-   python app.py
-   ```
-   Open http://127.0.0.1:5000 and press **Start**. The live camera feed,
-   gesture state, voice channel, and performance metrics all update in
-   real time.
-
-5. **Calibration:** while `virtual_mouse.py`'s window is focused (or, in
-   dashboard/headless mode, on first run defaults apply), press `C` to
-   record 3 seconds of your natural pointing range — this saves
-   `calibration.json` with a personalized ROI and click sensitivity so
-   cursor mapping fits your desk setup and camera distance. Press `Q` to
-   quit a standalone run.
-
-You can also run the gesture engine standalone, without the dashboard:
 ```bash
-python virtual_mouse.py
+set VM_HOST=127.0.0.1
+python app.py
 ```
 
----
+Open the following URL in your browser:
 
-## Gesture vocabulary
-
-| Gesture | How | Action |
-|---|---|---|
-| Move | Index finger extended, others curled | Cursor follows fingertip |
-| Left click | All four fingers extended | Click (two in quick succession → double-click) |
-| Right click | Thumb + index pinch | Right-click |
-| Scroll | Index + middle extended | Scroll, speed scales with distance from center |
-| Drag | Thumb + middle pinch, index extended | Press-and-hold left button while moving |
-| Idle | Hand closed / fist | No action |
-
-Voice commands (offline, defined in `commands.json`, loaded and merged
-over `virtual_mouse.py`'s built-in defaults) cover 37 commands across
-five categories, all dispatched through `controller.py`:
-
-| Category | Commands |
-|---|---|
-| Mouse (9) | move, left click, double click, right click, scroll up/down, drag, drop, back/forward |
-| Applications (8) | open Chrome/VS Code/Notepad/Calculator/File Explorer, close application, minimize, maximize |
-| Keyboard (8) | copy, paste, cut, undo, redo, select all, enter, escape |
-| Browser (6) | new tab, close tab, refresh, next tab, previous tab, address bar |
-| System (6) | volume up/down, mute, screenshot, lock, open settings |
-
-Say the phrase naturally (e.g. "open chrome", "volume up", "close tab") —
-matching is longest-phrase-first, so a short trigger word can't
-accidentally fire on a longer command that happens to contain it. Add or
-edit trigger phrases in `commands.json`; it's merged over (not replacing)
-the built-in defaults, so a partial file can't accidentally break commands
-you didn't edit.
-
-Volume and screenshot use `pyautogui`'s standard keys and work
-out of the box. **Brightness control** needs the optional
-`screen-brightness-control` package (already in `requirements.txt`) and
-only works on Windows/some Linux setups — it fails gracefully with a
-console message if unsupported on your machine, gesture/voice control
-otherwise unaffected. **Lock** and **open settings** are platform-
-dispatched (Windows primary, Linux/macOS best-effort).
-
----
-
-## Architecture notes / what makes this "hybrid"
-
-- **Scale-normalized thresholds:** pinch/click distances are normalized
-  by in-frame palm size (wrist-to-middle-MCP), so detection doesn't break
-  when you move closer to or farther from the camera.
-- **Temporal + confidence-gated gesture stabilizer:** raw per-frame
-  classifications are smoothed over a short window, and discrete actions
-  (click, double-click, drag start/stop) require a minimum hold duration
-  before firing — this is what prevents false activations during
-  gesture transitions.
-- **Adaptive cursor sensitivity:** a Kalman filter whose effective
-  smoothing loosens with cursor velocity — fast sweeps feel responsive,
-  slow precise movement stays stable.
-- **SVM + rule-based hybrid:** if you've trained a model, it's used when
-  confident; the geometric rule-based classifier is the fallback both
-  when no model exists and when the model itself is unsure.
-- **Action-lock arbitration:** the gesture loop and the voice-command
-  thread both dispatch OS input events; a shared lock serializes them so
-  they can't issue conflicting mouse/keyboard events at the same instant.
-- **Error recovery:** a brief hand-tracking dropout doesn't reset state;
-  a longer one safely releases any held drag rather than leaving the
-  mouse button stuck down.
-
-None of the above are claimed to be research novelties — they're
-engineering hardening on top of the standard MediaPipe-based
-virtual-mouse pattern used across the 2020–2026 literature. What *is*
-your own measured contribution is whatever numbers you get from running
-step "Testing" below on your own hardware.
-
----
-
-## Testing on your hardware (do this — numbers below are not fabricated for you)
-
-This project was developed and verified in a sandboxed environment with
-**no physical camera or microphone**, so gesture accuracy, FPS on real
-video, and voice accuracy numbers cannot be honestly reported here. What
-*was* verified in that environment: the full Flask↔subprocess lifecycle,
-MediaPipe/OpenCV/EGL initialization, the gesture-classification logic
-(unit-tested with synthetic landmark data), the offline-ASR fallback
-logic, and graceful error handling when hardware is absent.
-
-On your machine, with a webcam and mic connected, run:
-```bash
-python virtual_mouse.py
+```text
+http://127.0.0.1:5000
 ```
-and check the on-screen HUD (FPS, confidence, latency) or the dashboard's
-Performance panel. For a before/after comparison for a report, sample:
-- Gesture recognition accuracy (confusion matrix if you use
-  `collect_gesture_data.py` to build a held-out test set)
-- False-activation rate (unintended clicks per minute of idle/move-only
-  use)
-- End-to-end latency (`latency_ms` in telemetry)
-- FPS under typical lighting
-- Voice command accuracy and response latency (compare
-  `ALLOW_CLOUD_VOICE_FALLBACK=1` vs Vosk if you want a cloud-vs-offline
-  comparison — mind the privacy trade-off if you do)
 
----
+Log in using your administrator credentials and click **Start System** to activate gesture and voice recognition.
 
-## Troubleshooting
+Click **Stop System** to stop the recognition engine.
 
-- **Camera won't open:** ensure no other application is using it, and
-  that your OS granted camera permission to the terminal/Python.
-- **`AttributeError: module 'mediapipe' has no attribute 'solutions'`:**
-  you have a mediapipe version that dropped the legacy API — run
-  `pip install mediapipe==0.10.14`.
-- **PyAudio fails to build (Linux):** install `portaudio19-dev` first
-  (see Setup step 1).
-- **Voice control silently does nothing:** check the console for
-  `[VOICE] No Vosk model found...` — download the model (Setup step 2).
-- **pyautogui mouse events have no effect (macOS):** grant Accessibility
-  permissions to your terminal/Python in System Settings.
-- **Mouse button seems stuck after a crash:** unlikely with the current
-  error-recovery handling, but if it happens, click once manually — the
-  gesture loop releases any held button on both hand-loss and shutdown.
+## Optional: Personalized Gesture Model Training
+
+The system can operate using rule-based gesture classification without a trained SVM model.
+
+To train a personalized gesture classifier, collect labeled hand landmark data:
+
+```bash
+python collect_gesture_data.py
+```
+
+Collect samples for each supported gesture at different hand positions, angles and distances.
+
+Train the SVM classifier:
+
+```bash
+python train_model.py --data_dir dataset/collected --model_out model/gesture_svm.joblib
+```
+
+The application automatically loads the trained model when available.
+
+The bundled skeleton visualization images are not suitable for direct MediaPipe landmark extraction. Webcam-based data collection is recommended.
+
+## Testing
+
+Run the gesture and voice recognition logic tests:
+
+```bash
+python -m unittest tests.test_voice_engine tests.test_gesture_logic
+```
+
+List available microphone devices:
+
+```bash
+python voice_engine.py --list-devices
+```
+
+Test microphone functionality:
+
+```bash
+python voice_engine.py --test-mic
+```
+
+Evaluate voice recognition performance:
+
+```bash
+python tools/voice_eval.py --live --reps 3
+```
+
+## Performance Monitoring
+
+The system provides real-time monitoring of the following performance indicators:
+
+- Frames per second (FPS)
+- Gesture recognition confidence
+- Processing latency
+- CPU and RAM utilization
+- Successful and failed command execution
+- Voice recognition performance
+
+Actual performance depends on hardware specifications, lighting conditions, microphone quality and environmental noise.
+
+## Applications
+
+- Accessibility-oriented computer interaction.
+- Touchless interfaces in healthcare and laboratories.
+- Hands-free presentations and demonstrations.
+- Smart environments and interactive kiosks.
+- Human-computer interaction research.
+- Desktop automation.
+
+## Limitations
+
+- Gesture recognition is affected by poor lighting and hand occlusion.
+- Similar hand poses and rapid movements may cause misclassification.
+- Voice recognition is restricted by the supported command vocabulary.
+- Background noise can affect speech recognition accuracy.
+- Processing performance depends on available system resources.
+- Certain desktop operations are Windows-specific.
+
+## Future Scope
+
+- Improved gesture recognition under challenging lighting conditions.
+- Expanded voice command vocabulary and wake-word detection.
+- Noise reduction and improved voice activity detection.
+- Support for dynamic and multi-hand gestures.
+- Cross-platform compatibility with Linux and macOS.
+- Performance optimization for low-resource devices.
+- Formal usability and accessibility evaluation.
+
+## Research Paper
+
+**AI-Based Virtual Mouse and Voice Recognition**
+
+The research focuses on the system-level integration of scale-normalized gesture recognition, confidence-based hybrid classification, temporal stabilization, grammar-constrained offline speech recognition and synchronized multimodal command execution.
+
+## Authors
+
+- Shubham Shete
+- Soham Sapkal
+- Swaraj Rathod
+
+**Project Guide:** Prof. Madhuri Zawar
+
+**Department:** Computer Science Engineering – Artificial Intelligence
+
+**Institute:** G. H. Raisoni College of Engineering and Management, Pune
+
+**Academic Year:** 2026–2027
+
+## Acknowledgements
+
+- Google MediaPipe
+- OpenCV
+- Vosk and Kaldi
+- Scikit-learn
+- Flask
+- PyAutoGUI
+
+Developed as a final-year B.Tech CSE (Artificial Intelligence) project.
